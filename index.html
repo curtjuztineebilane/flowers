@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Flowers for you</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;1,400&family=Karla:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff0f3;--bg2:#ffe0e8;--ink:#3a1530;--soft:#7a4a6a;--card:#ffffffcc;--line:#f3b6c8;--leaf:#4aa77b;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c0f27;--bg2:#2d1540;--ink:#ffe9f0;--soft:#d5aecb;--card:#ffffff14;--line:#ffffff30;--leaf:#5fbf8f}}
+:root[data-theme="dark"]{--bg:#1c0f27;--bg2:#2d1540;--ink:#ffe9f0;--soft:#d5aecb;--card:#ffffff14;--line:#ffffff30;--leaf:#5fbf8f}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(120% 80% at 50% 0%,var(--bg2),var(--bg));color:var(--ink);font-family:Karla,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;padding:28px 20px 40px;overflow-x:hidden}
+h1{font-family:Fraunces,Georgia,serif;font-weight:400;font-size:clamp(2.2rem,9vw,3.6rem);line-height:1.05;margin:8px 0 6px;text-align:center;letter-spacing:-.01em}
+h1 em{font-style:italic}
+.sub{color:var(--soft);margin:0 0 4px;text-align:center}
+svg{width:100%;max-width:420px;height:auto;overflow:visible}
+.stem{fill:none;stroke:var(--leaf);stroke-width:4;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:grow 1.6s ease-out forwards}
+@keyframes grow{to{stroke-dashoffset:0}}
+.leaf{fill:var(--leaf);opacity:.9}
+.f{cursor:pointer;outline:none}
+.f .b{transform-box:fill-box;transform-origin:center;transform:scale(0);animation:bloom 1.1s cubic-bezier(.2,1.4,.4,1) forwards}
+@keyframes bloom{to{transform:scale(1)}}
+.f .s{transform-box:fill-box;transform-origin:center;transition:transform .35s cubic-bezier(.2,1.5,.4,1)}
+.f:hover .s,.f:focus-visible .s{transform:scale(1.12) rotate(8deg)}
+.f.on .s{transform:scale(1.18) rotate(-10deg)}
+.f:focus-visible circle.ring{stroke:var(--ink);stroke-width:2;stroke-dasharray:4 4}
+.ring{fill:none;stroke:none}
+.note{width:100%;max-width:420px;min-height:112px;margin-top:14px;padding:18px 20px;border:1px solid var(--line);border-radius:20px;background:var(--card);backdrop-filter:blur(6px);text-align:center;display:flex;align-items:center;justify-content:center}
+.note p{margin:0;font-family:Fraunces,Georgia,serif;font-size:1.3rem;line-height:1.45;font-style:italic;animation:fade .5s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.count{color:var(--soft);font-size:.9rem;margin-top:12px}
+.final{max-width:420px;text-align:center;margin-top:26px;font-family:Fraunces,Georgia,serif;font-size:1.5rem;line-height:1.35;display:none}
+.final.show{display:block;animation:fade 1s ease}
+.final small{display:block;margin-top:10px;font-family:Karla,sans-serif;font-size:.95rem;color:var(--soft)}
+.petal{position:fixed;top:-20px;width:12px;height:16px;border-radius:70% 0 70% 0;opacity:.7;pointer-events:none;animation:fall linear infinite}
+@keyframes fall{to{transform:translate3d(var(--dx),110vh,0) rotate(540deg)}}
+@media (prefers-reduced-motion:reduce){.petal{display:none}.stem{animation:none;stroke-dashoffset:0}.f .b{animation:none;transform:none}}
+</style>
+</head>
+<body>
+<h1>For <em id="who">you</em></h1>
+<p class="sub">I grew you a little garden. Tap each flower.</p>
+
+<svg viewBox="0 0 360 430" role="group" aria-label="A bouquet of five flowers">
+  <g id="stems"></g>
+  <g id="blooms"></g>
+</svg>
+
+<div class="note" aria-live="polite"><p id="msg">Start with any flower.</p></div>
+<div class="count" id="count">0 of 5 opened</div>
+
+<div class="final" id="final">Real flowers wilt. These stay as long as you keep this page.<small>Happy to be yours.</small></div>
+
+<script>
+(function(){
+  try{var h=decodeURIComponent(location.hash.slice(1)).replace(/[^\p{L} ]/gu,'').trim();if(h)document.getElementById('who').textContent=h;}catch(e){}
+  var NS='http://www.w3.org/2000/svg';
+  var defs=[
+    {x:70, y:170,r:36,n:6, c:'#ff7aa2',m:'You make ordinary days feel like spring.'},
+    {x:150,y:110,r:42,n:8, c:'#ffb870',m:'I notice the little things you do, and I love every one of them.'},
+    {x:235,y:150,r:38,n:5, c:'#c79bff',m:'Thank you for being patient with me, even on my worst days.'},
+    {x:300,y:215,r:32,n:7, c:'#ff9bb8',m:'With you, home feels like a person.'},
+    {x:190,y:225,r:34,n:6, c:'#ffd45e',m:'I will keep choosing you. Every single day.'}
+  ];
+  var stems=document.getElementById('stems'),blooms=document.getElementById('blooms');
+  function el(t,a,p){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+  var opened={},total=defs.length;
+  defs.forEach(function(d,i){
+    var by=430,bx=180+(i-2)*10,my=(by+d.y)/2;
+    var p=el('path',{d:'M'+bx+' '+by+' C'+bx+' '+(my+30)+' '+d.x+' '+(my-20)+' '+d.x+' '+(d.y+d.r*.6),'class':'stem',pathLength:1},stems);
+    p.style.animationDelay=(i*.18)+'s';
+    var lx=(bx+d.x)/2,ly=(by+d.y)/2+30;
+    el('ellipse',{cx:lx+(i%2?14:-14),cy:ly,rx:14,ry:6,'class':'leaf',transform:'rotate('+(i%2?-30:30)+' '+lx+' '+ly+')'},stems);
+    var g=el('g',{'class':'f',tabindex:0,role:'button','aria-label':'Open flower '+(i+1),transform:'translate('+d.x+' '+d.y+')'},blooms);
+    var b=el('g',{'class':'b'},g);b.style.animationDelay=(.9+i*.25)+'s';
+    var s=el('g',{'class':'s'},b);
+    for(var k=0;k<d.n;k++){
+      el('ellipse',{cx:0,cy:-d.r*.58,rx:d.r*.36,ry:d.r*.6,fill:d.c,opacity:.92,transform:'rotate('+(k*360/d.n)+')'},s);
+    }
+    for(var k2=0;k2<d.n;k2++){
+      el('ellipse',{cx:0,cy:-d.r*.34,rx:d.r*.16,ry:d.r*.3,fill:'#ffffff',opacity:.28,transform:'rotate('+(k2*360/d.n+180/d.n)+')'},s);
+    }
+    el('circle',{r:d.r*.26,fill:'#f7b733'},s);
+    el('circle',{r:d.r*.12,fill:'#b8641a',opacity:.7},s);
+    el('circle',{'class':'ring',r:d.r*1.15},g);
+    function open(){
+      g.classList.add('on');
+      var m=document.getElementById('msg');
+      var np=m.cloneNode(false);np.id='msg';np.textContent=d.m;m.parentNode.replaceChild(np,m);
+      opened[i]=1;var c=Object.keys(opened).length;
+      document.getElementById('count').textContent=c+' of '+total+' opened';
+      if(c===total)setTimeout(function(){var f=document.getElementById('final');f.classList.add('show');f.scrollIntoView({behavior:'smooth',block:'center'})},1400);
+    }
+    g.addEventListener('click',open);
+    g.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}});
+  });
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
+    var cols=['#ff7aa2','#ffb870','#c79bff','#ff9bb8'];
+    for(var j=0;j<14;j++){
+      var q=document.createElement('div');q.className='petal';
+      q.style.left=(Math.random()*100)+'vw';
+      q.style.background=cols[j%4];
+      q.style.setProperty('--dx',(Math.random()*120-60)+'px');
+      q.style.animationDuration=(9+Math.random()*9)+'s';
+      q.style.animationDelay=(-Math.random()*14)+'s';
+      document.body.appendChild(q);
+    }
+  }
+})();
+</script>
+</body>
+</html>
